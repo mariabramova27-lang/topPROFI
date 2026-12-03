@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест · Какая профессия пятого сектора — твоя?</title>
+<style>
+  :root{
+    --bg-1:#050a1e; --bg-2:#0e1530;
+    --navy:#1e3a8a; --navy-dark:#0f1e4a; --gold:#fbbf24; --gold-dark:#b45309;
+    --silver:#cbd5e1; --cyan:#22d3ee; --violet:#8b5cf6;
+    --card:#fff; --card-soft:#f8fafc;
+    --ink:#0f172a; --soft:#64748b; --line:#e2e8f0;
+    --ok:#10b981; --err:#ef4444;
+    --shadow-card:0 20px 50px rgba(0,0,0,.5);
+    --shadow-navy:0 10px 30px rgba(30,58,138,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,'Nunito',sans-serif;
+    background:radial-gradient(ellipse at top left,#1e293b 0%,transparent 50%),
+      radial-gradient(ellipse at bottom right,#050a1e 0%,transparent 50%),
+      linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 100%);
+    background-attachment:fixed; color:var(--ink); min-height:100vh; overflow-x:hidden}
+  #bgFX{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  #bgFX .bg-item{position:absolute;bottom:-20vh;display:block;opacity:0;
+    animation-name:rise;animation-timing-function:linear;animation-iteration-count:infinite;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
+  @keyframes rise{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}
+    8%{opacity:var(--op,.10)}92%{opacity:var(--op,.10)}
+    100%{transform:translate3d(var(--dx,0),-140vh,0) rotate(var(--rot,15deg));opacity:0}}
+  .glow{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+  .glow.g1{width:420px;height:420px;background:rgba(30,58,138,.2);top:-100px;left:-100px}
+  .glow.g2{width:380px;height:380px;background:rgba(251,191,36,.12);top:40%;right:-120px}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+  .particle{position:absolute;font-size:20px;animation:fall 1.5s linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(540deg);opacity:0}}
+  .wrap{max-width:820px;margin:0 auto;padding:22px 16px 80px;position:relative;z-index:2}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px;color:#fff}
+  .brand-logo{width:44px;height:44px;border-radius:13px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--navy),var(--gold));
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:var(--shadow-navy);position:relative}
+  .brand-logo::after{content:"";position:absolute;inset:3px;border-radius:10px;
+    border:1.5px solid rgba(255,255,255,.4)}
+  .brand-text{display:flex;flex-direction:column;line-height:1.1}
+  .brand-text b{font-size:15px;color:#fff;font-weight:900}
+  .brand-text span{font-size:11.5px;font-weight:700;color:var(--gold);
+    letter-spacing:.5px;text-transform:uppercase}
+  .card{background:var(--card);border-radius:24px;box-shadow:var(--shadow-card);padding:30px;
+    position:relative;overflow:hidden;animation:pop .4s ease}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,var(--navy),var(--gold),var(--silver))}
+  @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .intro-hero{text-align:center;padding:10px 0 20px}
+  .intro-hero .ih-emoji{font-size:80px;display:inline-block;
+    animation:float 3s ease-in-out infinite;margin-bottom:10px;
+    filter:drop-shadow(0 10px 24px rgba(30,58,138,.5))}
+  .intro-hero h1{font-size:clamp(24px,4vw,32px);margin:8px 0 12px;letter-spacing:-.6px;
+    font-weight:900;line-height:1.2;color:var(--ink)}
+  .intro-hero h1 span{background:linear-gradient(135deg,var(--navy),var(--gold-dark));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .intro-hero p{font-size:15px;line-height:1.7;color:var(--soft);margin:0 auto;
+    max-width:540px;font-weight:500}
+  .intro-hero p b{color:var(--ink);font-weight:800}
+  .intro-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px;margin:24px 0}
+  .stat-card{background:linear-gradient(135deg,#f8fafc,#eef2f7);border:1px solid var(--line);
+    border-radius:14px;padding:16px 14px;text-align:center}
+  .stat-card .sc-emoji{font-size:28px;display:block;margin-bottom:6px}
+  .stat-card .sc-num{font-size:22px;font-weight:900;color:var(--ink);line-height:1}
+  .stat-card .sc-label{font-size:11px;font-weight:800;color:var(--soft);
+    letter-spacing:.5px;text-transform:uppercase;margin-top:6px}
+  .start-btn{width:100%;padding:18px 26px;font-family:inherit;font-weight:900;font-size:17px;
+    background:linear-gradient(135deg,var(--navy),var(--gold));color:#fff;border:none;
+    border-radius:16px;cursor:pointer;box-shadow:var(--shadow-navy);transition:.2s;
+    display:flex;align-items:center;justify-content:center;gap:10px}
+  .start-btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
+  .start-btn:active{transform:scale(.98)}
+  .progress-row{display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;font-size:12.5px;font-weight:800;color:var(--soft);letter-spacing:.3px}
+  .progress-row .pr-num{background:#dbeafe;color:var(--navy);
+    padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:900}
+  .progress-bar{height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin-bottom:22px}
+  .progress-bar>div{height:100%;width:0;
+    background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:5px;
+    transition:width .4s ease}
+  .question-emoji{font-size:56px;display:block;margin-bottom:14px;
+    filter:drop-shadow(0 6px 16px rgba(30,58,138,.35));animation:float 3s ease-in-out infinite}
+  .question-text{font-size:clamp(20px,3vw,24px);font-weight:900;color:var(--ink);
+    line-height:1.3;margin:0 0 22px;letter-spacing:-.3px}
+  .options{display:grid;gap:10px}
+  .option-btn{display:flex;align-items:center;gap:14px;padding:16px 18px;
+    background:linear-gradient(135deg,#f8fafc,#eef2f7);border:2px solid var(--line);
+    border-radius:14px;cursor:pointer;font-family:inherit;font-size:15px;
+    font-weight:700;color:var(--ink);text-align:left;transition:.2s;line-height:1.4}
+  .option-btn:hover{border-color:var(--navy);
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);transform:translateX(4px)}
+  .option-btn:active{transform:scale(.98)}
+  .option-btn .ob-letter{flex-shrink:0;width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;
+    box-shadow:0 4px 10px rgba(15,30,74,.35)}
+  .option-btn .ob-text{flex:1}
+  .option-btn .ob-arrow{color:var(--navy);font-weight:900;font-size:16px;
+    opacity:0;transition:.2s}
+  .option-btn:hover .ob-arrow{opacity:1;transform:translateX(2px)}
+  .back-row{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .back-btn{padding:10px 18px;font-family:inherit;font-weight:800;font-size:13px;
+    background:transparent;color:var(--soft);border:1px solid var(--line);
+    border-radius:10px;cursor:pointer;transition:.2s}
+  .back-btn:hover:not(:disabled){background:#f1f5f9;color:var(--ink)}
+  .back-btn:disabled{opacity:.4;cursor:not-allowed}
+  .back-hint{font-size:12px;color:var(--soft);font-weight:600}
+  .result-hero{text-align:center;padding:8px 0 22px}
+  .result-hero .rh-medal{font-size:80px;display:inline-block;
+    animation:float 3s ease-in-out infinite;margin-bottom:10px;
+    filter:drop-shadow(0 12px 30px rgba(251,191,36,.5))}
+  .result-hero .rh-tag{display:inline-block;padding:6px 16px;background:#dbeafe;
+    color:var(--navy);border-radius:999px;font-size:11.5px;font-weight:900;
+    letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .result-hero h2{font-size:clamp(26px,4vw,34px);margin:6px 0 8px;
+    letter-spacing:-.6px;font-weight:900;line-height:1.15;color:var(--ink)}
+  .result-hero .rh-prof{display:inline-block;
+    background:linear-gradient(135deg,var(--navy),var(--gold-dark));color:#fff;
+    padding:12px 26px;border-radius:14px;font-size:20px;font-weight:900;margin:8px 0;
+    box-shadow:var(--shadow-navy)}
+  .result-hero .rh-why{font-size:14.5px;line-height:1.65;color:var(--soft);
+    max-width:520px;margin:14px auto 0;font-weight:500}
+  .result-hero .rh-why b{color:var(--ink);font-weight:800}
+  .traits-row{margin:18px 0;padding:16px;background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border-radius:14px;border-left:4px solid var(--navy)}
+  .traits-row .tr-title{font-size:12px;font-weight:900;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--navy);margin-bottom:10px}
+  .traits-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .trait-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
+    background:#fff;border:1px solid var(--navy);border-radius:999px;
+    font-size:12.5px;font-weight:800;color:var(--navy)}
+  .top-list{display:grid;gap:10px;margin:20px 0}
+  .top-item{background:linear-gradient(135deg,#f8fafc,#eef2f7);border:2px solid var(--line);
+    border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;
+    transition:.2s}
+  .top-item:hover{border-color:var(--navy);transform:translateX(2px)}
+  .top-item.first{background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:var(--gold)}
+  .top-item .ti-medal{font-size:26px;flex-shrink:0;width:36px;text-align:center}
+  .top-item .ti-body{flex:1;min-width:0}
+  .top-item .ti-name{font-size:15px;font-weight:900;color:var(--ink);line-height:1.3;
+    margin-bottom:3px}
+  .top-item .ti-cat{font-size:11.5px;font-weight:700;color:var(--soft)}
+  .top-item .ti-bar{height:6px;background:#fff;border-radius:3px;margin-top:6px;
+    overflow:hidden;border:1px solid var(--line)}
+  .top-item .ti-bar>div{height:100%;
+    background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:3px;
+    transition:width .6s ease}
+  .top-item .ti-percent{font-size:14px;font-weight:900;color:var(--navy);flex-shrink:0}
+  .top-item .ti-detail{flex-shrink:0;padding:8px 14px;font-family:inherit;
+    font-weight:800;font-size:12px;background:var(--navy);color:#fff;
+    border:none;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap}
+  .top-item .ti-detail:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .chart-section{margin:26px 0 18px;padding:20px;
+    background:linear-gradient(135deg,#f8fafc,#eef2f7);
+    border:1px solid var(--line);border-radius:18px}
+  .chart-title{font-size:13px;font-weight:900;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--soft);margin-bottom:14px;
+    display:flex;align-items:center;gap:8px}
+  .chart-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .chart-rows{display:grid;gap:8px}
+  .chart-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;
+    padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;
+    transition:.15s;cursor:pointer}
+  .chart-row:hover{border-color:var(--navy);box-shadow:0 4px 12px rgba(30,58,138,.15)}
+  .chart-row.first{background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:var(--gold)}
+  .chart-row .cr-head{display:flex;align-items:center;gap:8px;font-size:13px;
+    font-weight:800;color:var(--ink);min-width:0}
+  .chart-row .cr-emoji{font-size:18px;flex-shrink:0}
+  .chart-row .cr-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chart-row .cr-percent{font-size:12.5px;font-weight:900;color:var(--navy);
+    grid-column:2;grid-row:1}
+  .chart-row .cr-bar-wrap{grid-column:1/-1;height:10px;background:#f1f5f9;
+    border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+  .chart-row .cr-bar{height:100%;border-radius:5px;
+    transition:width .8s cubic-bezier(.2,.9,.3,1.2);
+    background:linear-gradient(90deg,var(--navy),var(--gold))}
+  .chart-row.cat-power .cr-bar{background:linear-gradient(90deg,#1e3a8a,#0f1e4a)}
+  .chart-row.cat-science .cr-bar{background:linear-gradient(90deg,#8b5cf6,#6d28d9)}
+  .chart-row.cat-medicine .cr-bar{background:linear-gradient(90deg,#ef4444,#991b1b)}
+  .chart-row.cat-business .cr-bar{background:linear-gradient(90deg,#10b981,#047857)}
+  .chart-row.cat-culture .cr-bar{background:linear-gradient(90deg,#ec4899,#be185d)}
+  .chart-row.cat-emergency .cr-bar{background:linear-gradient(90deg,#f97316,#c2410c)}
+  .chart-row.cat-media .cr-bar{background:linear-gradient(90deg,#22d3ee,#0891b2)}
+  .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .action-row button{flex:1;min-width:140px;padding:14px 20px;font-family:inherit;
+    font-weight:800;font-size:14px;border-radius:13px;border:none;cursor:pointer;transition:.2s}
+  .btn-primary{background:linear-gradient(135deg,var(--navy),var(--gold));color:#fff;
+    box-shadow:var(--shadow-navy)}
+  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .btn-secondary{background:var(--card-soft);color:var(--ink);border:1px solid var(--line)}
+  .btn-secondary:hover{background:#eef2f7}
+  .btn-print{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#0f172a;
+    box-shadow:0 10px 26px rgba(148,163,184,.35)}
+  .btn-print:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .modal-overlay{position:fixed;inset:0;background:rgba(3,5,15,.9);backdrop-filter:blur(10px);
+    z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+    opacity:0;pointer-events:none;transition:.25s}
+  .modal-overlay.open{opacity:1;pointer-events:auto}
+  .modal{background:#fff;border-radius:24px;max-width:680px;width:100%;max-height:92vh;
+    overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,.8);transform:scale(.94);
+    transition:.28s cubic-bezier(.2,.9,.3,1.2)}
+  .modal-overlay.open .modal{transform:scale(1)}
+  .modal-head{padding:26px 28px 20px;position:relative;color:#fff;
+    border-radius:24px 24px 0 0;overflow:hidden}
+  .modal-head.cat-power{background:linear-gradient(135deg,#0f1e4a,#1e3a8a)}
+  .modal-head.cat-science{background:linear-gradient(135deg,#6d28d9,#8b5cf6)}
+  .modal-head.cat-medicine{background:linear-gradient(135deg,#991b1b,#ef4444)}
+  .modal-head.cat-business{background:linear-gradient(135deg,#047857,#10b981)}
+  .modal-head.cat-culture{background:linear-gradient(135deg,#be185d,#ec4899)}
+  .modal-head.cat-emergency{background:linear-gradient(135deg,#c2410c,#f97316)}
+  .modal-head.cat-media{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+  .modal-head::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--gold),var(--silver));z-index:2}
+  .mh-emoji{font-size:52px;line-height:1;margin-bottom:10px;
+    filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
+  .modal-head h2{margin:0;font-size:21px;font-weight:900;line-height:1.25}
+  .modal-head .mh-cat{display:inline-block;padding:3px 12px;border-radius:999px;
+    font-size:11px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;margin-top:8px;
+    background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(4px)}
+  .modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;
+    border:none;background:rgba(255,255,255,.18);color:#fff;font-size:18px;font-weight:900;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:3}
+  .modal-close:hover{background:rgba(255,255,255,.32);transform:rotate(90deg)}
+  .modal-body{padding:22px 26px 26px}
+  .m-section{margin-bottom:22px}
+  .m-section:last-child{margin-bottom:0}
+  .m-section-title{font-size:11.5px;font-weight:900;letter-spacing:1px;
+    text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .m-section-title::after{content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,currentColor,transparent);opacity:.3}
+  .m-section-title.icon-about{color:var(--navy)}
+  .m-section-title.icon-track{color:var(--gold-dark)}
+  .m-section-title.icon-feat{color:#1e40af}
+  .m-section-title.icon-opp{color:var(--ok)}
+  .m-section-title.icon-risk{color:var(--err)}
+  .m-section-title.icon-fact{color:#0891b2}
+  .m-desc{font-size:14px;line-height:1.65;color:var(--ink);font-weight:500;
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);padding:14px 16px;border-radius:12px;
+    border-left:4px solid var(--navy)}
+  .career-track{display:flex;gap:0;flex-wrap:nowrap;overflow-x:auto;padding:6px 0 12px}
+  .career-step{display:flex;flex-direction:column;align-items:center;gap:6px;
+    min-width:110px;flex:1;position:relative;text-align:center;padding:0 4px}
+  .career-step:not(:last-child)::after{content:"→";position:absolute;right:-8px;top:18px;
+    font-size:18px;color:var(--navy);font-weight:900}
+  .career-step .cs-num{width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg,var(--navy),var(--navy-dark));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;
+    box-shadow:0 6px 14px rgba(30,58,138,.4)}
+  .career-step:nth-child(2) .cs-num{background:linear-gradient(135deg,var(--gold),var(--gold-dark))}
+  .career-step:nth-child(3) .cs-num{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .career-step:nth-child(4) .cs-num{background:linear-gradient(135deg,#ec4899,#be185d)}
+  .career-step:nth-child(5) .cs-num{background:linear-gradient(135deg,#10b981,#047857)}
+  .career-step .cs-title{font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.3}
+  .career-step .cs-years{font-size:10px;font-weight:700;color:var(--soft);
+    background:#f1f5f9;padding:2px 7px;border-radius:999px}
+  .salary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .salary-card{background:linear-gradient(135deg,#f8fafc,#eef2f7);border-radius:11px;
+    padding:10px 8px;text-align:center;border:1px solid var(--line)}
+  .salary-card .sc-label{font-size:10px;font-weight:900;letter-spacing:.4px;
+    text-transform:uppercase;color:var(--soft);margin-bottom:3px}
+  .salary-card .sc-value{font-size:14px;font-weight:900;color:var(--navy);line-height:1.2}
+  .salary-card .sc-sub{font-size:10px;color:var(--soft);font-weight:600;margin-top:2px}
+  .m-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+  .m-list li{padding:10px 13px;border-radius:11px;font-size:13px;line-height:1.5;
+    font-weight:500;display:flex;gap:9px;align-items:flex-start}
+  .m-list li .ml-icon{flex-shrink:0;font-size:15px;line-height:1.4}
+  .m-list li .ml-text{flex:1}
+  .m-list li .ml-text b{font-weight:900}
+  .m-list.feat li{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-left:3px solid #1e40af}
+  .m-list.feat li .ml-text b{color:#1e40af}
+  .m-list.opp li{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-left:3px solid var(--ok)}
+  .m-list.opp li .ml-text b{color:#166534}
+  .m-list.risk li{background:linear-gradient(135deg,#fef2f2,#fee2e2);border-left:3px solid var(--err)}
+  .m-list.risk li .ml-text b{color:#991b1b}
+  .fact-box{background:linear-gradient(135deg,#fef3c7,#fde68a);padding:13px 16px;
+    border-radius:12px;border-left:4px solid var(--gold-dark);font-size:13.5px;line-height:1.55;
+    color:#78350f;font-weight:600}
+  .fact-box b{font-weight:900;color:#78350f}
+  .print-modal .modal{max-width:720px}
+  .print-actions{display:flex;gap:10px;padding:16px 24px;border-bottom:1px solid var(--line);
+    background:#f8fafc;border-radius:24px 24px 0 0;flex-wrap:wrap}
+  .print-actions button{padding:10px 18px;font-family:inherit;font-weight:800;font-size:13px;
+    border-radius:10px;border:none;cursor:pointer;transition:.2s}
+  .print-actions .pa-print{background:linear-gradient(135deg,var(--navy),var(--gold));
+    color:#fff;box-shadow:0 6px 16px rgba(30,58,138,.3)}
+  .print-actions .pa-print:hover{filter:brightness(1.08)}
+  .print-actions .pa-close{background:#fff;color:var(--soft);border:1px solid var(--line)}
+  .print-actions .pa-close:hover{background:#f1f5f9;color:var(--ink)}
+  .memo-doc{padding:24px 28px 28px;background:#fff}
+  .memo-doc .memo-header{text-align:center;padding-bottom:16px;
+    border-bottom:3px double #000;margin-bottom:20px}
+  .memo-doc .memo-brand{font-size:11px;font-weight:900;letter-spacing:2px;
+    text-transform:uppercase;color:var(--navy);margin-bottom:6px}
+  .memo-doc .memo-title{font-size:24px;font-weight:900;margin:0 0 4px;
+    letter-spacing:-.4px;color:#000}
+  .memo-doc .memo-sub{font-size:13px;color:#555;font-weight:600}
+  .memo-doc .memo-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;
+    margin:16px 0 20px;font-size:13px}
+  .memo-doc .memo-field{display:flex;gap:8px;align-items:baseline}
+  .memo-doc .memo-field .mf-label{font-weight:800;color:#555;white-space:nowrap}
+  .memo-doc .memo-field .mf-line{flex:1;border-bottom:1px solid #000;min-height:20px;
+    padding:0 4px;font-weight:700;color:#000}
+  .memo-doc .memo-field .mf-line input{width:100%;border:none;outline:none;
+    background:transparent;font-family:inherit;font-size:13px;font-weight:700;color:#000}
+  .memo-doc .memo-section-title{font-size:12px;font-weight:900;letter-spacing:1px;
+    text-transform:uppercase;color:#000;margin:22px 0 12px;padding-bottom:4px;
+    border-bottom:2px solid #000}
+  .memo-doc .memo-top-list{display:grid;gap:12px;margin-bottom:16px}
+  .memo-doc .memo-top-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;
+    align-items:center;padding:14px 16px;border:2px solid #000;border-radius:12px;
+    background:#f9f9f9}
+  .memo-doc .memo-top-item.first{background:#fff8e1;border-color:var(--gold-dark)}
+  .memo-doc .memo-top-item .mti-medal{font-size:28px;line-height:1}
+  .memo-doc .memo-top-item .mti-body{min-width:0}
+  .memo-doc .memo-top-item .mti-name{font-size:16px;font-weight:900;color:#000;
+    line-height:1.2;margin-bottom:3px}
+  .memo-doc .memo-top-item .mti-cat{font-size:11.5px;color:#555;font-weight:600}
+  .memo-doc .memo-top-item .mti-why{font-size:12px;line-height:1.5;color:#333;
+    margin-top:6px;font-weight:500}
+  .memo-doc .memo-top-item .mti-percent{font-size:16px;font-weight:900;color:var(--navy)}
+  .memo-doc .memo-traits{padding:12px 16px;background:#eff6ff;border:1px solid #93c5fd;
+    border-radius:10px;font-size:12.5px;line-height:1.6;margin-bottom:16px}
+  .memo-doc .memo-traits b{color:var(--navy)}
+  .memo-doc .memo-try{padding:14px 16px;background:#fef3c7;border:1px solid #fcd34d;
+    border-radius:10px;font-size:12.5px;line-height:1.6}
+  .memo-doc .memo-try .mtry-title{font-weight:900;font-size:12px;color:var(--gold-dark);
+    margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+  .memo-doc .memo-try ul{list-style:none;padding:0;margin:0}
+  .memo-doc .memo-try li{padding:6px 0;border-bottom:1px dashed #fcd34d;
+    font-size:12.5px;line-height:1.5;color:#333;display:flex;gap:8px;align-items:flex-start}
+  .memo-doc .memo-try li:last-child{border-bottom:none}
+  .memo-doc .memo-try li::before{content:"→";color:var(--gold-dark);font-weight:900;flex-shrink:0}
+  .memo-doc .memo-footer{margin-top:24px;padding-top:12px;border-top:1px dashed #999;
+    font-size:10.5px;color:#666;text-align:center;line-height:1.6}
+  .memo-doc .memo-footer b{color:var(--navy);font-weight:900}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff !important}
+    #bgFX,.glow,#fx,#toast,.wrap > header,.wrap > main,.wrap > .promo-line,
+    .modal-overlay:not(.print-overlay),.print-actions{display:none !important}
+    .modal-overlay.print-overlay{position:static !important;background:#fff !important;
+      padding:0 !important;opacity:1 !important;pointer-events:auto !important;
+      backdrop-filter:none !important}
+    .print-overlay .modal{max-width:none !important;width:100% !important;
+      box-shadow:none !important;border-radius:0 !important;max-height:none !important;
+      overflow:visible !important;transform:none !important}
+    .memo-doc{padding:0 !important}
+    .memo-doc .memo-top-item,.memo-doc .memo-try{page-break-inside:avoid;break-inside:avoid}
+  }
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(100px);
+    background:linear-gradient(135deg,var(--navy),var(--gold-dark));color:#fff;
+    padding:14px 24px;border-radius:14px;font-weight:900;font-size:14px;
+    box-shadow:0 20px 50px rgba(30,58,138,.6);z-index:300;opacity:0;transition:.4s;
+    pointer-events:none;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .promo-line{margin-top:26px;font-size:12px;color:rgba(255,255,255,.55);text-align:center;
+    line-height:1.65;padding:16px;border-top:1px solid rgba(255,255,255,.08)}
+  .promo-line b{color:var(--gold);font-weight:900}
+  .promo-line a{color:var(--silver);font-weight:700;text-decoration:none;
+    border-bottom:1px dashed currentColor}
+  @media(max-width:600px){
+    .wrap{padding:16px 12px 80px}
+    .card{padding:22px 18px;border-radius:20px}
+    .question-emoji{font-size:44px}
+    .option-btn{padding:14px 14px;font-size:14px;gap:11px}
+    .option-btn .ob-letter{width:32px;height:32px;font-size:14px}
+    .intro-hero .ih-emoji{font-size:64px}
+    .result-hero .rh-medal{font-size:64px}
+    .top-item{padding:12px;gap:10px;flex-wrap:wrap}
+    .top-item .ti-detail{width:100%;margin-top:6px}
+    .top-item .ti-medal{font-size:22px;width:30px}
+    .start-btn{font-size:16px;padding:16px 20px}
+    .brand-logo{width:38px;height:38px;font-size:18px}
+    .brand-text b{font-size:13.5px}
+    .modal-head{padding:20px 18px 16px}
+    .modal-head h2{font-size:17px}
+    .mh-emoji{font-size:40px}
+    .modal-body{padding:16px 18px 20px}
+    .career-step{min-width:95px}
+    .career-step .cs-num{width:34px;height:34px;font-size:13px}
+    .career-step .cs-title{font-size:10.5px}
+    .salary-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<div id="bgFX" aria-hidden="true"></div><div id="fx"></div><div id="toast"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-logo">🏛</div>
+      <div class="brand-text"><b>Мягкая математика</b><span>Тест · пятый сектор</span></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <div class="promo-line">
+    <b>Мягкая математика</b> · проект развития математических способностей ·
+    <a href="https://vk.com/smartskillsmaria" target="_blank" rel="noopener">группа ВК</a> ·
+    <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&amp;tab=all" target="_blank" rel="noopener">написать Марии Абрамовой</a>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head" id="modalHead">
+      <button class="modal-close" id="modalClose" type="button">✕</button>
+      <div class="mh-emoji" id="mhEmoji">🏛</div>
+      <h2 id="mhTitle">Профессия</h2>
+      <div class="mh-cat" id="mhCat">Категория</div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="modal-overlay print-overlay" id="printOverlay">
+  <div class="modal print-modal">
+    <div class="print-actions">
+      <button class="pa-print" id="doPrintBtn" type="button">🖨 Распечатать</button>
+      <button class="pa-close" id="closePrintBtn" type="button">✕ Закрыть</button>
+    </div>
+    <div class="memo-doc" id="memoDoc"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {emoji:'🏛', q:'Где тебе было бы приятнее работать?', options:[
+    {text:'В государственных структурах, принимать решения', tags:['power','decisions']},
+    {text:'В университете или лаборатории', tags:['science','knowledge']},
+    {text:'В больнице или клинике', tags:['medicine','help']},
+    {text:'В крупной компании, на руководящей должности', tags:['business','management']},
+    {text:'В музее, театре, фонде', tags:['culture','creativity']},
+    {text:'В службах спасения или полиции', tags:['emergency','security']}
+  ]},
+  {emoji:'💡', q:'Что тебе интереснее всего?', options:[
+    {text:'Принимать важные решения', tags:['power','decisions','management']},
+    {text:'Изучать и открывать новое', tags:['science','knowledge']},
+    {text:'Помогать людям и спасать жизни', tags:['medicine','help','emergency']},
+    {text:'Развивать бизнес и зарабатывать', tags:['business','management','money']},
+    {text:'Создавать культурные проекты', tags:['culture','creativity']},
+    {text:'Быть на передовой и защищать', tags:['emergency','security']}
+  ]},
+  {emoji:'🧠', q:'Что у тебя лучше всего получается?', options:[
+    {text:'Убеждать и вести за собой', tags:['power','leadership']},
+    {text:'Анализировать и исследовать', tags:['science','knowledge','analytics']},
+    {text:'Заботиться и поддерживать', tags:['help','medicine']},
+    {text:'Организовывать и планировать', tags:['management','business']},
+    {text:'Придумывать красивое и новое', tags:['creativity','culture']},
+    {text:'Быстро реагировать в сложной ситуации', tags:['emergency','security']}
+  ]},
+  {emoji:'👥', q:'Как ты относишься к публичности?', options:[
+    {text:'Хочу быть на виду, вести за собой', tags:['power','leadership','public']},
+    {text:'Готов иногда появляться публично', tags:['science','management']},
+    {text:'Предпочитаю работать в тени', tags:['science','emergency','analytics']},
+    {text:'Хочу, чтобы меня знали по результатам', tags:['culture','creativity','business']}
+  ]},
+  {emoji:'🎯', q:'Что тебя мотивирует?', options:[
+    {text:'Власть и влияние на общество', tags:['power','leadership']},
+    {text:'Научные открытия', tags:['science','knowledge']},
+    {text:'Спасение и помощь людям', tags:['medicine','help','emergency']},
+    {text:'Большие деньги и успех', tags:['business','money']},
+    {text:'Признание в культуре и искусстве', tags:['culture','creativity']}
+  ]},
+  {emoji:'⏰', q:'Какой график тебе подходит?', options:[
+    {text:'Ненормированный: работа 24/7', tags:['power','business','emergency']},
+    {text:'Проектный: пики и отдых', tags:['science','management']},
+    {text:'Сменный, служба по расписанию', tags:['emergency','medicine']},
+    {text:'Гибкий: сам выбираю время', tags:['culture','creativity']}
+  ]},
+  {emoji:'🛡', q:'Как ты относишься к ответственности?', options:[
+    {text:'Готов отвечать за миллионы людей', tags:['power','leadership']},
+    {text:'Готов отвечать за свою команду', tags:['management','business']},
+    {text:'Готов отвечать за жизни людей', tags:['medicine','emergency','help']},
+    {text:'Готов отвечать за идеи и проекты', tags:['science','culture','creativity']}
+  ]},
+  {emoji:'🚀', q:'Какая у тебя мечта?', options:[
+    {text:'Стать лидером страны или крупной компании', tags:['power','business','leadership']},
+    {text:'Сделать научное открытие', tags:['science','knowledge']},
+    {text:'Спасти много жизней', tags:['medicine','emergency','help']},
+    {text:'Создать великое произведение', tags:['culture','creativity']},
+    {text:'Изменить мир к лучшему', tags:['help','culture','power']}
+  ]},
+  {emoji:'🌍', q:'Что тебе ближе?', options:[
+    {text:'Управлять и решать', tags:['power','management']},
+    {text:'Исследовать и учить', tags:['science','knowledge']},
+    {text:'Лечить и заботиться', tags:['medicine','help']},
+    {text:'Строить и развивать бизнес', tags:['business','management','money']},
+    {text:'Вдохновлять через искусство', tags:['culture','creativity']},
+    {text:'Защищать людей от опасности', tags:['emergency','security']}
+  ]},
+  {emoji:'✨', q:'Что тебя вдохновляет?', options:[
+    {text:'Великие лидеры и их решения', tags:['power','leadership']},
+    {text:'Загадки природы и открытия', tags:['science','knowledge']},
+    {text:'Спасённые жизни', tags:['medicine','emergency','help']},
+    {text:'Успешные предприниматели', tags:['business','management','money']},
+    {text:'Великие произведения искусства', tags:['culture','creativity']}
+  ]}
+];
+
+const CATEGORIES = {
+  power:{emoji:'🏛', name:'Власть', cls:'cat-power'},
+  science:{emoji:'🎓', name:'Наука', cls:'cat-science'},
+  medicine:{emoji:'🏥', name:'Медицина', cls:'cat-medicine'},
+  business:{emoji:'💼', name:'Бизнес', cls:'cat-business'},
+  culture:{emoji:'🤝', name:'Культура', cls:'cat-culture'},
+  emergency:{emoji:'🚨', name:'Службы', cls:'cat-emergency'},
+  media:{emoji:'📰', name:'Медиа', cls:'cat-media'}
+};
+
+const PROFESSIONS = {
+  president: {name:'Президент / государственный лидер', emoji:'🎖', cat:'power',
+    tags:{power:3, leadership:3, public:2, decisions:2},
+    why:'Ты хочешь влиять на общество и не боишься ответственности — лидерство это твоё. Ты можешь определять будущее страны.',
+    tryIt:'Поучаствуй в школьном самоуправлении или дебатах.',
+    desc:'Президент определяет, куда движется страна: законы, международные отношения, бюджет.',
+    career:[{title:'Активист',years:'0–5 лет'},{title:'Депутат',years:'5–10 лет'},{title:'Губернатор',years:'10–20 лет'},{title:'Кандидат',years:'20+ лет'},{title:'Президент',years:'25+ лет'}],
+    salary:{start:'—',mid:'—',senior:'от 500 000 ₽/мес'},
+    features:[{icon:'🎯',text:'<b>Стратегические решения</b> — за миллионы людей'},{icon:'🌍',text:'<b>Публичность</b> — каждый шаг на виду'},{icon:'⏰',text:'<b>Ненормированный день</b> — без выходных'}],
+    opportunities:[{icon:'🌟',text:'<b>Влиять на историю</b> — изменить страну'},{icon:'💼',text:'<b>Высшая власть</b> — верховный главнокомандующий'},{icon:'🌍',text:'<b>Мировой уровень</b> — встречи с лидерами'}],
+    risks:[{icon:'⚠️',text:'<b>Огромная ответственность</b> — за жизни людей'},{icon:'🎯',text:'<b>Постоянный стресс</b> — невозможно расслабиться'},{icon:'🛡',text:'<b>Безопасность</b> — ограничения в жизни'}],
+    fact:'Самому молодому президенту в истории было <b>19 лет</b>.'},
+  judge: {name:'Судья', emoji:'⚖️', cat:'power',
+    tags:{power:3, decisions:3, knowledge:2, analytics:1, public:1},
+    why:'Ты справедливый и любишь разбираться в деталях — судейство это твоё. Ты можешь вершить правосудие.',
+    tryIt:'Попробуй быть арбитром в споре друзей и объяснить, кто прав.',
+    desc:'Судья рассматривает дела, выносит приговоры. От его работы зависит справедливость в обществе.',
+    career:[{title:'Помощник юриста',years:'0–2 года'},{title:'Юрист',years:'2–5 лет'},{title:'Помощник судьи',years:'5–8 лет'},{title:'Мировой судья',years:'8–12 лет'},{title:'Судья высшей инстанции',years:'15+ лет'}],
+    salary:{start:'60 000 ₽',mid:'150 000 ₽',senior:'300 000+ ₽'},
+    features:[{icon:'⚖️',text:'<b>Знание законов</b> — нужно разбираться в праве'},{icon:'🧘',text:'<b>Беспристрастность</b> — нельзя поддаваться эмоциям'},{icon:'📚',text:'<b>Долгая учёба</b> — юрфак + стажировка'}],
+    opportunities:[{icon:'🌟',text:'<b>Влиять на справедливость</b> — вершить правосудие'},{icon:'📈',text:'<b>Карьера</b> — от мирового до высшего'},{icon:'🛡',text:'<b>Независимость</b> — судьи защищены законом'}],
+    risks:[{icon:'⚠️',text:'<b>Ответственность</b> — от решения зависят судьбы'},{icon:'🎯',text:'<b>Давление</b> — иногда пытаются повлиять'},{icon:'😤',text:'<b>Стресс</b> — тяжёлые дела и сроки'}],
+    fact:'В России <b>более 30 000 судей</b>.'},
+  diplomat: {name:'Дипломат', emoji:'🌍', cat:'power',
+    tags:{power:2, leadership:2, public:2, knowledge:2, decisions:2},
+    why:'Ты умеешь договариваться и хочешь представлять страну — дипломатия это твоё. Ты можешь предотвращать конфликты.',
+    tryIt:'Попробуй помирить друзей, которые поссорились.',
+    desc:'Дипломат защищает интересы страны за границей, ведёт переговоры, подписывает соглашения.',
+    career:[{title:'Референт',years:'0–2 года'},{title:'Секретарь',years:'2–5 лет'},{title:'Советник',years:'5–10 лет'},{title:'Посол',years:'10–20 лет'},{title:'Министр',years:'20+ лет'}],
+    salary:{start:'70 000 ₽',mid:'150 000 ₽',senior:'350 000+ ₽'},
+    features:[{icon:'🌍',text:'<b>Работа за границей</b> — жизнь в разных странах'},{icon:'🗣',text:'<b>Иностранные языки</b> — минимум 2–3 языка'},{icon:'🎯',text:'<b>Тонкая работа</b> — каждое слово имеет вес'}],
+    opportunities:[{icon:'🌍',text:'<b>Путешествия</b> — можно объехать весь мир'},{icon:'🌟',text:'<b>Влиять на историю</b> — участвовать в мировых решениях'},{icon:'💼',text:'<b>Элитная профессия</b> — высший уровень общения'}],
+    risks:[{icon:'🏠',text:'<b>Долгие разлуки</b> — семья часто далеко'},{icon:'🎯',text:'<b>Ответственность</b> — за отношения между странами'},{icon:'🛡',text:'<b>Безопасность</b> — работа в нестабильных регионах'}],
+    fact:'Самый старый дипломатический документ — <b>договор между Лагашем и Уммой</b>, заключённый 4500 лет назад.'},
+  professor: {name:'Профессор', emoji:'👨‍🏫', cat:'science',
+    tags:{science:3, knowledge:3, analytics:2, public:1},
+    why:'Ты любишь науку и хочешь передавать знания — профессура это твоё. Ты можешь стать хранителем знаний.',
+    tryIt:'Объясни младшим что-то, что ты хорошо знаешь.',
+    desc:'Профессор преподаёт студентам, ведёт исследования, публикует работы, готовит новых учёных.',
+    career:[{title:'Ассистент',years:'0–3 года'},{title:'Доцент',years:'3–8 лет'},{title:'Профессор',years:'8–15 лет'},{title:'Зав. кафедрой',years:'15+ лет'},{title:'Декан',years:'20+ лет'}],
+    salary:{start:'50 000 ₽',mid:'100 000 ₽',senior:'250 000+ ₽'},
+    features:[{icon:'📚',text:'<b>Наука + преподавание</b> — две работы'},{icon:'🎓',text:'<b>Долгая учёба</b> — аспирантура, докторантура'},{icon:'🧘',text:'<b>Свобода исследований</b> — можно выбирать темы'}],
+    opportunities:[{icon:'🌟',text:'<b>Научные открытия</b> — можно оставить след'},{icon:'🌍',text:'<b>Конференции</b> — поездки по миру'},{icon:'💼',text:'<b>Свои проекты</b> — гранты, лаборатории, книги'}],
+    risks:[{icon:'💰',text:'<b>Скромная зарплата</b> — особенно в начале'},{icon:'⏰',text:'<b>Долгий путь</b> — 15 лет до профессора'},{icon:'📚',text:'<b>Много бумажной работы</b> — отчёты, статьи'}],
+    fact:'Эйнштейн опубликовал <b>4 статьи за один год</b> (1905), которые изменили физику.'},
+  rector: {name:'Ректор университета', emoji:'🏛', cat:'science',
+    tags:{science:2, management:3, leadership:2, public:2, knowledge:2},
+    why:'Ты умеешь и руководить, и разбираться в науке — ректор это твоё. Ты можешь определять будущее образования.',
+    tryIt:'Попробуй организовать мероприятие в классе.',
+    desc:'Ректор управляет университетом, определяет, какие новые направления открывать, привлекает финансирование.',
+    career:[{title:'Преподаватель',years:'0–5 лет'},{title:'Декан',years:'5–10 лет'},{title:'Проректор',years:'10–15 лет'},{title:'Ректор',years:'15+ лет'}],
+    salary:{start:'100 000 ₽',mid:'200 000 ₽',senior:'400 000+ ₽'},
+    features:[{icon:'📋',text:'<b>Управление</b> — коллектив и бюджет'},{icon:'🎓',text:'<b>Академический авторитет</b> — нужно быть учёным'},{icon:'💼',text:'<b>Много встреч</b> — министры, бизнес, студенты'}],
+    opportunities:[{icon:'🌟',text:'<b>Влиять на образование</b> — определять будущее вуза'},{icon:'💰',text:'<b>Крупные проекты</b> — новые кампусы, лаборатории'},{icon:'🌍',text:'<b>Международные связи</b> — партнёрства с вузами'}],
+    risks:[{icon:'😤',text:'<b>Огромный стресс</b> — за всё отвечает ректор'},{icon:'🎯',text:'<b>Ответственность</b> — за коллектив и студентов'},{icon:'📉',text:'<b>Кризисы</b> — пандемия, сокращение финансирования'}],
+    fact:'Самый старый университет — <b>Болонский</b> (Италия), основан в 1088 году.'},
+  academic: {name:'Учёный-академик', emoji:'🔬', cat:'science',
+    tags:{science:3, knowledge:3, analytics:3, public:1},
+    why:'Ты любознательный и хочешь делать открытия — наука это твоё призвание. Ты можешь стать частью научной элиты.',
+    tryIt:'Проведи простой научный опыт и запиши результаты.',
+    desc:'Учёный-академик проводит исследования, публикует статьи в топовых журналах, делает открытия.',
+    career:[{title:'Младший научный',years:'0–5 лет'},{title:'Научный сотрудник',years:'5–10 лет'},{title:'Зав. лабораторией',years:'10–15 лет'},{title:'Академик РАН',years:'15–25 лет'},{title:'Нобелевский лауреат',years:'25+ лет'}],
+    salary:{start:'50 000 ₽',mid:'100 000 ₽',senior:'250 000+ ₽'},
+    features:[{icon:'🔬',text:'<b>Исследования</b> — научные опыты и открытия'},{icon:'📚',text:'<b>Публикации</b> — статьи, книги, доклады'},{icon:'🧘',text:'<b>Свобода выбора</b> — можно изучать, что интересно'}],
+    opportunities:[{icon:'🌟',text:'<b>Мировое признание</b> — можно стать знаменитым'},{icon:'💰',text:'<b>Гранты</b> — крупное финансирование проектов'},{icon:'🌍',text:'<b>Международные связи</b> — работа с учёными мира'}],
+    risks:[{icon:'📉',text:'<b>Нестабильное финансирование</b> — зависит от грантов'},{icon:'⏰',text:'<b>Долгие исследования</b> — открытие может занять годы'},{icon:'😤',text:'<b>Конкуренция</b> — в науке жёсткая гонка'}],
+    fact:'В мире всего <b>около 1000 нобелевских лауреатов</b>.'},
+  chiefdoctor: {name:'Главный врач', emoji:'🩺', cat:'medicine',
+    tags:{medicine:3, management:2, help:2, leadership:2, decisions:1},
+    why:'Ты хочешь и лечить, и управлять — главный врач это твоё. Ты можешь улучшать медицину целой больницы.',
+    tryIt:'Узнай, как устроена ближайшая больница.',
+    desc:'Главный врач управляет больницей, врачами, распределяет ресурсы, отвечает за качество помощи.',
+    career:[{title:'Врач',years:'0–5 лет'},{title:'Зав. отделением',years:'5–10 лет'},{title:'Зам. главного',years:'10–15 лет'},{title:'Главный врач',years:'15+ лет'}],
+    salary:{start:'100 000 ₽',mid:'200 000 ₽',senior:'400 000+ ₽'},
+    features:[{icon:'🩺',text:'<b>Медицина + управление</b> — две специальности'},{icon:'👥',text:'<b>Работа с людьми</b> — врачи, пациенты, чиновники'},{icon:'📋',text:'<b>Ответственность за всех</b> — за всю больницу'}],
+    opportunities:[{icon:'🌟',text:'<b>Влиять на медицину</b> — улучшать помощь'},{icon:'💰',text:'<b>Высокий доход</b> — особенно в крупных клиниках'},{icon:'💼',text:'<b>Своя клиника</b> — можно открыть частную'}],
+    risks:[{icon:'😤',text:'<b>Стресс</b> — за всё отвечает главный врач'},{icon:'🎯',text:'<b>Ответственность</b> — за жизни пациентов'},{icon:'⏰',text:'<b>Ненормированный день</b> — вызовы в любое время'}],
+    fact:'Крупнейшая больница — <b>Клиника Мэйо</b> в США. Ежегодно принимает 1,3 млн пациентов.'},
+  surgeon: {name:'Хирург', emoji:'🔪', cat:'medicine',
+    tags:{medicine:3, help:3, analytics:2, decisions:2, stable:1},
+    why:'Ты точный и хочешь спасать жизни — хирургия это твоё. Ты можешь стать мастером скальпеля.',
+    tryIt:'Тренируй точность: собери что-нибудь мелкое пинцетом.',
+    desc:'Хирург проводит операции, спасает жизни в самых сложных ситуациях.',
+    career:[{title:'Студент',years:'0–6 лет'},{title:'Ординатор',years:'6–8 лет'},{title:'Хирург',years:'8–12 лет'},{title:'Зав. отделением',years:'12+ лет'},{title:'Ведущий хирург',years:'15+ лет'}],
+    salary:{start:'80 000 ₽',mid:'180 000 ₽',senior:'400 000+ ₽'},
+    features:[{icon:'🔪',text:'<b>Точность</b> — каждое движение имеет значение'},{icon:'⏰',text:'<b>Долгие операции</b> — иногда до 12 часов'},{icon:'💪',text:'<b>Выносливость</b> — физическая и моральная'}],
+    opportunities:[{icon:'🌟',text:'<b>Спасение жизней</b> — самая благородная работа'},{icon:'💰',text:'<b>Высокий доход</b> — особенно в частных клиниках'},{icon:'🌍',text:'<b>Международная карьера</b> — хирурги ценятся везде'}],
+    risks:[{icon:'😢',text:'<b>Эмоциональная нагрузка</b> — не всех удаётся спасти'},{icon:'⚠️',text:'<b>Ошибки</b> — цена ошибки очень высока'},{icon:'⏰',text:'<b>Ночные смены</b> — дежурства и вызовы'}],
+    fact:'Первая успешная операция на сердце была в <b>1896 году</b>.'},
+  ceo: {name:'Генеральный директор (CEO)', emoji:'💼', cat:'business',
+    tags:{business:3, management:3, leadership:3, money:3, decisions:2},
+    why:'Ты хочешь управлять и зарабатывать — CEO это твоё. Ты можешь возглавить крупную компанию.',
+    tryIt:'Придумай бизнес-идею и защити её перед классом.',
+    desc:'CEO управляет крупной компанией, определяет стратегию, отвечает за прибыль.',
+    career:[{title:'Менеджер',years:'0–5 лет'},{title:'Директор направления',years:'5–10 лет'},{title:'Операционный директор',years:'10–15 лет'},{title:'CEO',years:'15+ лет'},{title:'Совет директоров',years:'20+ лет'}],
+    salary:{start:'200 000 ₽',mid:'500 000 ₽',senior:'2 000 000+ ₽'},
+    features:[{icon:'🎯',text:'<b>Стратегия</b> — определяет, куда идёт компания'},{icon:'👥',text:'<b>Управление</b> — работа с тысячами людей'},{icon:'⏰',text:'<b>24/7</b> — работа не заканчивается'}],
+    opportunities:[{icon:'💰',text:'<b>Огромный доход</b> — миллионы в год'},{icon:'🌟',text:'<b>Влиять на индустрию</b> — определять рынки'},{icon:'🌍',text:'<b>Мировое признание</b> — встречи с лидерами'}],
+    risks:[{icon:'😤',text:'<b>Стресс</b> — за всё отвечает CEO'},{icon:'📉',text:'<b>Ответственность</b> — за провалы увольняют'},{icon:'⏰',text:'<b>Нет личной жизни</b> — работа поглощает всё'}],
+    fact:'Самый высокооплачиваемый CEO — <b>Илон Маск</b>, его пакет акций Tesla — десятки миллиардов.'},
+  chiefengineer: {name:'Главный инженер', emoji:'⚙️', cat:'business',
+    tags:{business:2, management:2, analytics:2, decisions:2, science:2},
+    why:'Ты любишь технику и умеешь организовывать — главный инженер это твоё. Ты можешь строить заводы и запускать ракеты.',
+    tryIt:'Собери сложную модель из конструктора по схеме.',
+    desc:'Главный инженер отвечает за техническую сторону: оборудование, технологии, безопасность.',
+    career:[{title:'Инженер',years:'0–3 года'},{title:'Ведущий инженер',years:'3–7 лет'},{title:'Главный инженер проекта',years:'7–12 лет'},{title:'Технический директор',years:'12+ лет'},{title:'Главный инженер',years:'15+ лет'}],
+    salary:{start:'70 000 ₽',mid:'150 000 ₽',senior:'350 000+ ₽'},
+    features:[{icon:'⚙️',text:'<b>Технические решения</b> — за всё отвечает инженер'},{icon:'👥',text:'<b>Управление инженерами</b> — координация команды'},{icon:'🎯',text:'<b>Безопасность</b> — за жизни людей на объекте'}],
+    opportunities:[{icon:'🌟',text:'<b>Крупные проекты</b> — заводы, ракеты, мосты'},{icon:'💰',text:'<b>Высокий доход</b> — опытные инженеры в дефиците'},{icon:'🌍',text:'<b>Международная работа</b> — проекты по всему миру'}],
+    risks:[{icon:'⚠️',text:'<b>Ответственность</b> — за аварии и травмы'},{icon:'⏰',text:'<b>Авралы</b> — при поломках нужно быть на месте'},{icon:'🎯',text:'<b>Давление</b> — сроки и бюджет поджимают'}],
+    fact:'Главный инженер проекта <b>Бурдж-Халифа</b> работал над ним 6 лет.'},
+  ngo: {name:'Руководитель благотворительного фонда', emoji:'🤝', cat:'culture',
+    tags:{culture:2, help:3, management:2, public:2, leadership:2},
+    why:'Ты хочешь помогать людям и умеешь организовывать — фонд это твоё. Ты можешь менять жизни.',
+    tryIt:'Поучаствуй в благотворительной акции или сборе помощи.',
+    desc:'Руководитель фонда организует помощь нуждающимся, привлекает деньги, ведёт проекты.',
+    career:[{title:'Волонтёр',years:'0–2 года'},{title:'Координатор',years:'2–5 лет'},{title:'Директор фонда',years:'5–10 лет'},{title:'Основатель',years:'10+ лет'},{title:'Руководитель сети',years:'15+ лет'}],
+    salary:{start:'50 000 ₽',mid:'100 000 ₽',senior:'200 000+ ₽'},
+    features:[{icon:'🤝',text:'<b>Помощь людям</b> — главная мотивация'},{icon:'💰',text:'<b>Фандрайзинг</b> — привлекать деньги'},{icon:'📊',text:'<b>Отчётность</b> — прозрачность перед донорами'}],
+    opportunities:[{icon:'🌟',text:'<b>Реально менять жизни</b> — видеть результат'},{icon:'🌍',text:'<b>Работа с известными людьми</b> — партнёрства'},{icon:'💼',text:'<b>Своя организация</b> — можно основать фонд'}],
+    risks:[{icon:'📉',text:'<b>Зависимость от доноров</b> — деньги не гарантированы'},{icon:'😤',text:'<b>Эмоциональное выгорание</b> — чужие проблемы'},{icon:'⚖️',text:'<b>Прозрачность</b> — все расходы на виду'}],
+    fact:'Крупнейший фонд — <b>Gates Foundation</b>, выделяет миллиарды долларов ежегодно.'},
+  museum: {name:'Директор музея', emoji:'🎭', cat:'culture',
+    tags:{culture:3, creativity:2, management:2, public:1, knowledge:1},
+    why:'Ты любишь искусство и умеешь организовывать — директор музея это твоё. Ты можешь сохранять историю.',
+    tryIt:'Сходи в музей и придумай свою выставку.',
+    desc:'Директор музея управляет коллекциями, организует выставки, привлекает посетителей.',
+    career:[{title:'Куратор',years:'0–3 года'},{title:'Старший куратор',years:'3–7 лет'},{title:'Зав. отделом',years:'7–12 лет'},{title:'Директор',years:'12+ лет'},{title:'Руководитель объединения',years:'15+ лет'}],
+    salary:{start:'50 000 ₽',mid:'90 000 ₽',senior:'180 000+ ₽'},
+    features:[{icon:'🎭',text:'<b>Культура</b> — работа с историей и искусством'},{icon:'📋',text:'<b>Управление</b> — коллектив, бюджет, здания'},{icon:'🎨',text:'<b>Творчество</b> — выставки, проекты, события'}],
+    opportunities:[{icon:'🌟',text:'<b>Сохранять историю</b> — для следующих поколений'},{icon:'🌍',text:'<b>Международные выставки</b> — работа с музеями мира'},{icon:'💼',text:'<b>Крупные проекты</b> — реставрации, новые здания'}],
+    risks:[{icon:'💰',text:'<b>Скромное финансирование</b> — музеи экономят'},{icon:'📉',text:'<b>Зависимость от посетителей</b> — нужно привлекать людей'},{icon:'📋',text:'<b>Бюрократия</b> — много согласований'}],
+    fact:'В <b>Эрмитаже</b> более 3 миллионов экспонатов.'},
+  rescue: {name:'Руководитель спасательной службы', emoji:'🚒', cat:'emergency',
+    tags:{emergency:3, security:3, help:3, management:2, leadership:2, decisions:1},
+    why:'Ты хочешь спасать людей и умеешь действовать в сложной ситуации — служба спасения это твоё.',
+    tryIt:'Изучи правила безопасности и первую помощь.',
+    desc:'Руководитель службы координирует спасателей при катастрофах, распределяет ресурсы.',
+    career:[{title:'Спасатель',years:'0–3 года'},{title:'Командир отделения',years:'3–7 лет'},{title:'Начальник части',years:'7–12 лет'},{title:'Руководитель регионального МЧС',years:'12+ лет'},{title:'Руководитель службы',years:'15+ лет'}],
+    salary:{start:'50 000 ₽',mid:'100 000 ₽',senior:'200 000+ ₽'},
+    features:[{icon:'🚒',text:'<b>Экстремальные условия</b> — работа при ЧС'},{icon:'⏰',text:'<b>Готовность 24/7</b> — вызов в любой момент'},{icon:'🎯',text:'<b>Быстрые решения</b> — нельзя ошибаться'}],
+    opportunities:[{icon:'🌟',text:'<b>Спасение жизней</b> — самое благородное дело'},{icon:'🏆',text:'<b>Льготы</b> — ранняя пенсия, надбавки'},{icon:'📈',text:'<b>Карьера</b> — от спасателя до руководителя'}],
+    risks:[{icon:'⚠️',text:'<b>Опасность для жизни</b> — пожары, обвалы, наводнения'},{icon:'😢',text:'<b>Эмоциональная нагрузка</b> — не всех удаётся спасти'},{icon:'⏰',text:'<b>Ненормированный график</b> — вызовы в любое время'}],
+    fact:'Спасатели МЧС реагируют на вызов <b>за 7 минут в городе</b>.'},
+  police: {name:'Полицейский (высший чин)', emoji:'👮', cat:'emergency',
+    tags:{emergency:3, security:3, power:2, help:2, management:2, decisions:2},
+    why:'Ты хочешь защищать людей и обеспечивать порядок — полиция это твоё. Ты можешь стать щитом общества.',
+    tryIt:'Изучи, как работают следователи, — например, по детективам.',
+    desc:'Полицейский охраняет порядок, расследует преступления, защищает граждан.',
+    career:[{title:'Полицейский',years:'0–3 года'},{title:'Следователь',years:'3–7 лет'},{title:'Начальник отдела',years:'7–12 лет'},{title:'Руководитель управления',years:'12+ лет'},{title:'Министр внутренних дел',years:'20+ лет'}],
+    salary:{start:'40 000 ₽',mid:'80 000 ₽',senior:'200 000+ ₽'},
+    features:[{icon:'👮',text:'<b>Служба государству</b> — защита граждан'},{icon:'🎯',text:'<b>Расследования</b> — работа с преступниками'},{icon:'⏰',text:'<b>Сменный график</b> — служба круглосуточно'}],
+    opportunities:[{icon:'🌟',text:'<b>Защита людей</b> — реальная польза обществу'},{icon:'🏆',text:'<b>Льготы</b> — ранняя пенсия, жильё, надбавки'},{icon:'📈',text:'<b>Карьера</b> — от рядового до министра'}],
+    risks:[{icon:'⚠️',text:'<b>Опасность</b> — работа с преступниками'},{icon:'😤',text:'<b>Стресс</b> — постоянные вызовы и давление'},{icon:'⏰',text:'<b>Ненормированный график</b> — служба 24/7'}],
+    fact:'В России <b>более 750 000 полицейских</b>.'},
+  editor: {name:'Главный редактор', emoji:'📰', cat:'media',
+    tags:{media:3, creativity:2, management:2, public:2, decisions:2},
+    why:'Ты умеешь работать с информацией и организовывать — главный редактор это твоё. Ты можешь формировать повестку.',
+    tryIt:'Попробуй вести свой блог или школьную газету.',
+    desc:'Главный редактор решает, о чём писать, какие темы поднимать, кто из журналистов над чем работает.',
+    career:[{title:'Журналист',years:'0–3 года'},{title:'Редактор отдела',years:'3–7 лет'},{title:'Зам. главреда',years:'7–12 лет'},{title:'Главный редактор',years:'12+ лет'},{title:'Медиаменеджер',years:'15+ лет'}],
+    salary:{start:'60 000 ₽',mid:'130 000 ₽',senior:'300 000+ ₽'},
+    features:[{icon:'📰',text:'<b>Работа с информацией</b> — новости, тексты, эфиры'},{icon:'👥',text:'<b>Управление</b> — коллектив журналистов'},{icon:'🎯',text:'<b>Ответственность</b> — за каждое слово'}],
+    opportunities:[{icon:'🌟',text:'<b>Формировать повестку</b> — влиять на общество'},{icon:'💰',text:'<b>Высокий доход</b> — особенно в крупных медиа'},{icon:'🌍',text:'<b>Международная работа</b> — глобальные издания'}],
+    risks:[{icon:'😤',text:'<b>Стресс</b> — ежедневные дедлайны'},{icon:'🎯',text:'<b>Ответственность</b> — за ошибки в публикациях'},{icon:'📉',text:'<b>Кризис медиа</b> — бумажные издания сокращаются'}],
+    fact:'Крупнейшие мировые издания читают <b>десятки миллионов</b> человек ежедневно.'},
+  director: {name:'Кинорежиссёр', emoji:'🎬', cat:'media',
+    tags:{media:2, creativity:3, leadership:2, public:2, culture:2, decisions:1},
+    why:'Ты творческий и хочешь создавать истории — кинорежиссура это твоё. Ты можешь менять культуру.',
+    tryIt:'Сними короткое видео (1 минуту) на интересную тему.',
+    desc:'Кинорежиссёр создаёт фильмы, руководит съёмочной командой, превращает идею в историю.',
+    career:[{title:'Ассистент',years:'0–3 года'},{title:'Короткометражки',years:'3–7 лет'},{title:'Режиссёр полного метра',years:'7–12 лет'},{title:'Известный режиссёр',years:'12+ лет'},{title:'Классик',years:'20+ лет'}],
+    salary:{start:'50 000 ₽',mid:'300 000 ₽',senior:'2 000 000+ ₽'},
+    features:[{icon:'🎬',text:'<b>Творчество</b> — придумывать и снимать'},{icon:'👥',text:'<b>Управление командой</b> — сотни человек на площадке'},{icon:'⏰',text:'<b>Долгие проекты</b> — фильм снимается месяцами'}],
+    opportunities:[{icon:'🌟',text:'<b>Мировая слава</b> — лучшие режиссёры становятся легендами'},{icon:'💰',text:'<b>Высокие гонорары</b> — особенно в Голливуде'},{icon:'🏆',text:'<b>Награды</b> — Оскар, Канны, Венеция'}],
+    risks:[{icon:'📉',text:'<b>Нестабильный доход</b> — зависит от проектов'},{icon:'⚔️',text:'<b>Жёсткая конкуренция</b> — пробиться сложно'},{icon:'😤',text:'<b>Стресс</b> — огромный бюджет и сроки'}],
+    fact:'Самый кассовый фильм — <b>«Аватар»</b> Джеймса Кэмерона, почти 3 млрд долларов.'}
+};
+
+const TAG_INFO = {
+  power:{emoji:'🏛', label:'Власть'},
+  leadership:{emoji:'👑', label:'Лидерство'},
+  decisions:{emoji:'🎯', label:'Решения'},
+  public:{emoji:'📢', label:'Публичность'},
+  science:{emoji:'🔬', label:'Наука'},
+  knowledge:{emoji:'📚', label:'Знания'},
+  analytics:{emoji:'🧮', label:'Аналитика'},
+  medicine:{emoji:'🏥', label:'Медицина'},
+  help:{emoji:'🤝', label:'Помощь'},
+  business:{emoji:'💼', label:'Бизнес'},
+  management:{emoji:'📋', label:'Управление'},
+  money:{emoji:'💰', label:'Деньги'},
+  culture:{emoji:'🎭', label:'Культура'},
+  creativity:{emoji:'🎨', label:'Творчество'},
+  emergency:{emoji:'🚨', label:'Службы'},
+  security:{emoji:'🛡', label:'Безопасность'},
+  media:{emoji:'📰', label:'Медиа'},
+  stable:{emoji:'🏠', label:'Стабильность'}
+};
+
+let state = {screen:'intro', currentQ:0, answers:[], tags:{}, results:[], userName:''};
+const $ = id => document.getElementById(id);
+const main = () => $('main');
+
+(function initBG(){
+  const layer = document.getElementById('bgFX');
+  if(!layer) return;
+  try{if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){layer.style.display='none';return}}catch(e){}
+  const SYMBOLS = ['🏛','⚖️','🌍','🎓','🔬','🏥','🩺','💼','⚙️','🤝','🎭','🚨','👮','📰','🎬','🎖','🏆','⭐','🛡','🎯'];
+  const COLORS = ['#1e3a8a','#3b82f6','#fbbf24','#fde68a','#cbd5e1','#ffffff','#8b5cf6','#22d3ee'];
+  const COUNT = window.innerWidth < 600 ? 16 : 28;
+  const frag = document.createDocumentFragment();
+  for(let i=0;i<COUNT;i++){
+    const wrap = document.createElement('span');
+    wrap.className='bg-item'; wrap.setAttribute('aria-hidden','true');
+    wrap.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)];
+    wrap.style.fontSize=(18+Math.random()*30).toFixed(1)+'px';
+    wrap.style.left=(Math.random()*100).toFixed(2)+'vw';
+    wrap.style.color=COLORS[Math.floor(Math.random()*COLORS.length)];
+    wrap.style.setProperty('--op',(0.06+Math.random()*0.10).toFixed(3));
+    wrap.style.setProperty('--dx',(Math.random()*200-100).toFixed(0)+'px');
+    wrap.style.setProperty('--rot',(Math.random()*60-30).toFixed(0)+'deg');
+    const dur=40+Math.random()*50;
+    wrap.style.animationDuration=dur.toFixed(1)+'s';
+    wrap.style.animationDelay=(-Math.random()*dur).toFixed(1)+'s';
+    frag.appendChild(wrap);
+  }
+  layer.appendChild(frag);
+})();
+
+let AC=null;
+function beep(freq=880,dur=0.15,type='sine'){
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.12,AC.currentTime+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+dur);
+    o.start();o.stop(AC.currentTime+dur+0.02)}catch(e){}
+}
+function soundClick(){beep(660,0.08)}
+function soundOpen(){beep(880,0.12);beep(1100,0.1);setTimeout(()=>beep(1320,0.1),80)}
+function soundSuccess(){beep(880,0.1);setTimeout(()=>beep(1046,0.1),90);setTimeout(()=>beep(1318,0.2),180)}
+
+function confetti(n=30){
+  const emo=['🏛','✨','🎉','🌟','💰','🏅','🎖','💎','⭐','🎊','🏆'];
+  const fx=$('fx');
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');
+    p.className='particle'; p.textContent=emo[Math.floor(Math.random()*emo.length)];
+    p.style.left=Math.random()*100+'vw'; p.style.top='-30px';
+    p.style.animationDuration=(1.1+Math.random()*1.2)+'s';
+    p.style.fontSize=(16+Math.random()*18)+'px';
+    fx.appendChild(p); setTimeout(()=>p.remove(),2500);
+  }
+}
+function showToast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._id); t._id=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+function renderIntro(){
+  state = {screen:'intro', currentQ:0, answers:[], tags:{}, results:[], userName:''};
+  main().innerHTML = `
+    <section class="card">
+      <div class="intro-hero">
+        <div class="ih-emoji">🏛</div>
+        <h1>Какая профессия <span>пятого сектора</span> — твоя?</h1>
+        <p>Ответь на <b>10 коротких вопросов</b> — и узнаешь, какие профессии из <b>сектора высших решений и лидерства</b> подходят тебе больше всего. В конце — <b>топ-3</b> из 16 специальностей, диаграмма и печатная памятка.</p>
+      </div>
+      <div class="intro-stats">
+        <div class="stat-card"><span class="sc-emoji">❓</span><div class="sc-num">10</div><div class="sc-label">вопросов</div></div>
+        <div class="stat-card"><span class="sc-emoji">⏱</span><div class="sc-num">3–4</div><div class="sc-label">минуты</div></div>
+        <div class="stat-card"><span class="sc-emoji">🏛</span><div class="sc-num">16</div><div class="sc-label">профессий</div></div>
+      </div>
+      <button class="start-btn" id="startBtn" type="button">🚀 Начать тест</button>
+    </section>`;
+  $('startBtn').addEventListener('click',()=>{soundClick();state.screen='question';state.currentQ=0;renderQuestion()});
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[state.currentQ];
+  const progress = (state.currentQ / QUESTIONS.length) * 100;
+  const letters = ['А','Б','В','Г','Д','Е'];
+  main().innerHTML = `
+    <section class="card">
+      <div class="progress-row">
+        <span>Вопрос ${state.currentQ + 1} из ${QUESTIONS.length}</span>
+        <span class="pr-num">${Math.round(progress)}% пройдено</span>
+      </div>
+      <div class="progress-bar"><div style="width:${progress}%"></div></div>
+      <div class="question-emoji">${q.emoji}</div>
+      <h2 class="question-text">${q.q}</h2>
+      <div class="options" id="options">
+        ${q.options.map((opt,i)=>`
+          <button class="option-btn" data-i="${i}" type="button">
+            <span class="ob-letter">${letters[i]}</span>
+            <span class="ob-text">${opt.text}</span>
+            <span class="ob-arrow">→</span>
+          </button>`).join('')}
+      </div>
+      <div class="back-row">
+        <button class="back-btn" id="backBtn" type="button" ${state.currentQ===0?'disabled':''}>← Назад</button>
+        <span class="back-hint">Выбери один вариант</span>
+      </div>
+    </section>`;
+  document.querySelectorAll('.option-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>handleAnswer(+btn.dataset.i));
+  });
+  $('backBtn').addEventListener('click',()=>{
+    if(state.currentQ>0){
+      soundClick();
+      state.currentQ--;
+      if(state.answers[state.currentQ]){
+        const removed=state.answers[state.currentQ];
+        removed.tags.forEach(t=>{state.tags[t]=(state.tags[t]||0)-1});
+      }
+      state.answers = state.answers.slice(0,state.currentQ);
+      renderQuestion();
+    }
+  });
+}
+
+function handleAnswer(idx){
+  const q = QUESTIONS[state.currentQ];
+  const opt = q.options[idx];
+  soundClick();
+  state.answers[state.currentQ] = {idx, tags: opt.tags};
+  opt.tags.forEach(t=>{state.tags[t]=(state.tags[t]||0)+1});
+  if(state.currentQ < QUESTIONS.length - 1){
+    state.currentQ++;
+    renderQuestion();
+  } else {
+    state.screen = 'result';
+    renderResult();
+  }
+}
+
+function calculateResults(){
+  return Object.entries(PROFESSIONS).map(([id,p])=>{
+    let score = 0;
+    for(const [tag,weight] of Object.entries(p.tags)){
+      score += (state.tags[tag]||0) * weight;
+    }
+    return {id, ...p, score};
+  }).sort((a,b)=>b.score-a.score);
+}
+
+function renderResult(){
+  const results = calculateResults();
+  const topScore = results[0].score || 1;
+  results.forEach(r=>{r.percent = Math.round(r.score/topScore*100)});
+  state.results = results;
+  const top1 = results[0], top2 = results[1], top3 = results[2];
+  const userTags = Object.entries(state.tags).filter(([_,v])=>v>0)
+    .sort((a,b)=>b[1]-a[1]).slice(0,4);
+
+  main().innerHTML = `
+    <section class="card">
+      <div class="result-hero">
+        <div class="rh-medal">🏆</div>
+        <div class="rh-tag">Твой топ-выбор</div>
+        <h2>${top1.name}</h2>
+        <div class="rh-prof">${top1.emoji} ${top1.name}</div>
+        <p class="rh-why">${top1.why}</p>
+      </div>
+      <div class="traits-row">
+        <div class="tr-title">💪 Твои главные сильные стороны:</div>
+        <div class="traits-chips">
+          ${userTags.map(([tag])=>`<span class="trait-chip">${TAG_INFO[tag].emoji} ${TAG_INFO[tag].label}</span>`).join('')}
+        </div>
+      </div>
+      <h3 style="font-size:16px;font-weight:900;color:var(--ink);margin:24px 0 12px">🥇 Ещё две профессии, которые тебе подходят</h3>
+      <div class="top-list">
+        ${[top1,top2,top3].map((p,i)=>`
+          <div class="top-item ${i===0?'first':''}">
+            <div class="ti-medal">${['🥇','🥈','🥉'][i]}</div>
+            <div class="ti-body">
+              <div class="ti-name">${p.emoji} ${p.name}</div>
+              <div class="ti-cat">${CATEGORIES[p.cat].emoji} ${CATEGORIES[p.cat].name}</div>
+              <div class="ti-bar"><div style="width:${p.percent}%"></div></div>
+            </div>
+            <div class="ti-percent">${p.percent}%</div>
+            <button class="ti-detail" data-prof="${p.id}" type="button">Подробнее →</button>
+          </div>`).join('')}
+      </div>
+      <div class="chart-section">
+        <div class="chart-title">📊 Совпадение по всем 16 профессиям</div>
+        <div class="chart-rows">
+          ${results.map((p,i)=>`
+            <div class="chart-row ${i===0?'first':''} ${CATEGORIES[p.cat].cls}" data-prof="${p.id}">
+              <div class="cr-head">
+                <span class="cr-emoji">${p.emoji}</span>
+                <span class="cr-name">${p.name}</span>
+              </div>
+              <div class="cr-percent">${p.percent}%</div>
+              <div class="cr-bar-wrap"><div class="cr-bar" style="width:${p.percent}%"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-print" id="printBtn" type="button">🖨 Памятка с топ-3</button>
+        <button class="btn-secondary" id="retryBtn" type="button">↺ Заново</button>
+        <button class="btn-primary" id="shareBtn" type="button">📋 Скопировать</button>
+      </div>
+    </section>`;
+
+  document.querySelectorAll('[data-prof]').forEach(el=>{
+    el.addEventListener('click',(e)=>{
+      if(e.target.classList.contains('ti-detail'))return;
+      openProfessionModal(el.dataset.prof);
+    });
+  });
+  document.querySelectorAll('.ti-detail').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{e.stopPropagation();openProfessionModal(btn.dataset.prof)});
+  });
+
+  confetti(40);
+  setTimeout(()=>confetti(25),400);
+  soundSuccess();
+
+  setTimeout(()=>{
+    document.querySelectorAll('.cr-bar').forEach(bar=>{
+      const w=bar.style.width; bar.style.width='0';
+      setTimeout(()=>{bar.style.width=w},50);
+    });
+  },200);
+
+  $('retryBtn').addEventListener('click',()=>{soundClick();renderIntro()});
+
+  $('shareBtn').addEventListener('click',()=>{
+    const text = `Мой топ-3 профессии пятого сектора:\n🥇 ${top1.name} (${top1.percent}%)\n🥈 ${top2.name} (${top2.percent}%)\n🥉 ${top3.name} (${top3.percent}%)\n\nПрошёл(ла) тест в «Мягкой математике»`;
+    copyText(text).then(ok=>showToast(ok?'📋 Скопировано!':'Не удалось скопировать'));
+  });
+
+  $('printBtn').addEventListener('click',()=>{
+    soundClick(); openPrintMemo(top1, top2, top3, userTags);
+  });
+}
+
+function openProfessionModal(id){
+  const p = PROFESSIONS[id];
+  if(!p) return;
+  const cat = CATEGORIES[p.cat];
+  $('modalHead').className = 'modal-head ' + cat.cls;
+  $('mhEmoji').textContent = p.emoji;
+  $('mhTitle').textContent = p.name;
+  $('mhCat').textContent = cat.emoji + ' ' + cat.name;
+  $('modalBody').innerHTML = `
+    <div class="m-section">
+      <h3 class="m-section-title icon-about">📖 Что это за профессия</h3>
+      <p class="m-desc">${p.desc}</p>
+    </div>
+    <div class="m-section">
+      <h3 class="m-section-title icon-track">🚀 Карьерный трек</h3>
+      <div class="career-track">
+        ${p.career.map((s,i)=>`<div class="career-step"><div class="cs-num">${i+1}</div><div class="cs-title">${s.title}</div><div class="cs-years">${s.years}</div></div>`).join('')}
+      </div>
+      <div class="salary-row">
+        <div class="salary-card"><div class="sc-label">Старт</div><div class="sc-value">${p.salary.start}</div><div class="sc-sub">в начале пути</div></div>
+        <div class="salary-card"><div class="sc-label">Специалист</div><div class="sc-value">${p.salary.mid}</div><div class="sc-sub">через 5–10 лет</div></div>
+        <div class="salary-card"><div class="sc-label">Эксперт</div><div class="sc-value">${p.salary.senior}</div><div class="sc-sub">через 15+ лет</div></div>
+      </div>
+    </div>
+    <div class="m-section">
+      <h3 class="m-section-title icon-feat">🎯 Особенности</h3>
+      <ul class="m-list feat">${p.features.map(f=>`<li><span class="ml-icon">${f.icon}</span><span class="ml-text">${f.text}</span></li>`).join('')}</ul>
+    </div>
+    <div class="m-section">
+      <h3 class="m-section-title icon-opp">🌟 Возможности</h3>
+      <ul class="m-list opp">${p.opportunities.map(o=>`<li><span class="ml-icon">${o.icon}</span><span class="ml-text">${o.text}</span></li>`).join('')}</ul>
+    </div>
+    <div class="m-section">
+      <h3 class="m-section-title icon-risk">⚠️ Риски</h3>
+      <ul class="m-list risk">${p.risks.map(r=>`<li><span class="ml-icon">${r.icon}</span><span class="ml-text">${r.text}</span></li>`).join('')}</ul>
+    </div>
+    <div class="m-section">
+      <h3 class="m-section-title icon-fact">💡 Интересный факт</h3>
+      <div class="fact-box">${p.fact}</div>
+    </div>
+    <div class="m-section">
+      <h3 class="m-section-title icon-opp">🎯 Попробуй уже сейчас</h3>
+      <div class="fact-box" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-left-color:#16a34a;color:#166534">${p.tryIt}</div>
+    </div>
+    <div class="action-row">
+      <button class="btn-secondary" type="button" onclick="closeModal()">← К результату</button>
+    </div>`;
+  $('modalOverlay').classList.add('open');
+  soundOpen();
+}
+
+function closeModal(){ $('modalOverlay').classList.remove('open'); soundClick(); }
+$('modalClose').addEventListener('click',closeModal);
+$('modalOverlay').addEventListener('click',e=>{if(e.target===$('modalOverlay'))closeModal()});
+
+function openPrintMemo(top1, top2, top3, userTags){
+  const today = new Date();
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const dateStr = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()} г.`;
+  const topList = [top1, top2, top3];
+  const medals = ['🥇','🥈','🥉'];
+
+  $('memoDoc').innerHTML = `
+    <div class="memo-header">
+      <div class="memo-brand">Мягкая математика · Профориентация</div>
+      <h1 class="memo-title">Мои профессии будущего</h1>
+      <div class="memo-sub">Персональная памятка · пятый сектор · топ-3</div>
+    </div>
+    <div class="memo-fields">
+      <div class="memo-field">
+        <span class="mf-label">Имя:</span>
+        <span class="mf-line"><input type="text" id="memoName" placeholder="Введи своё имя" maxlength="30"></span>
+      </div>
+      <div class="memo-field">
+        <span class="mf-label">Дата:</span>
+        <span class="mf-line">${dateStr}</span>
+      </div>
+    </div>
+    <h2 class="memo-section-title">🏆 Твой топ-3</h2>
+    <div class="memo-top-list">
+      ${topList.map((p,i)=>`
+        <div class="memo-top-item ${i===0?'first':''}">
+          <div class="mti-medal">${medals[i]}</div>
+          <div class="mti-body">
+            <div class="mti-name">${p.name}</div>
+            <div class="mti-cat">${CATEGORIES[p.cat].emoji} ${CATEGORIES[p.cat].name}</div>
+            <div class="mti-why">${p.why}</div>
+          </div>
+          <div class="mti-percent">${p.percent}%</div>
+        </div>`).join('')}
+    </div>
+    <h2 class="memo-section-title">💪 Твои сильные стороны</h2>
+    <div class="memo-traits">${userTags.map(([tag])=>TAG_INFO[tag].emoji+' '+TAG_INFO[tag].label).join(' · ')}</div>
+    <h2 class="memo-section-title">🎯 Попробуй уже сейчас</h2>
+    <div class="memo-try">
+      <div class="mtry-title">Три маленьких шага:</div>
+      <ul>${topList.map(p=>`<li><b>${p.name}:</b> ${p.tryIt}</li>`).join('')}</ul>
+    </div>
+    <div class="memo-footer">
+      <b>Мягкая математика</b> · проект развития математических способностей<br>
+      группа ВК: vk.com/smartskillsmaria · Мария Абрамова: vk.com/im/convo/-229273902<br>
+      Помни: профессию можно менять. Главное — пробовать и узнавать новое.
+    </div>`;
+
+  $('printOverlay').classList.add('open');
+  soundOpen();
+  $('doPrintBtn').onclick = () => window.print();
+  $('closePrintBtn').onclick = () => { $('printOverlay').classList.remove('open'); soundClick(); };
+
+  setTimeout(()=>{
+    const nameInput = $('memoName');
+    if(nameInput && state.userName) nameInput.value = state.userName;
+    if(nameInput) nameInput.addEventListener('input',e=>{state.userName=e.target.value});
+  },50);
+}
+
+$('printOverlay').addEventListener('click',e=>{
+  if(e.target===$('printOverlay')) $('printOverlay').classList.remove('open');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('modalOverlay').classList.contains('open')) closeModal();
+    if($('printOverlay').classList.contains('open')) $('printOverlay').classList.remove('open');
+  }
+});
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(()=>true).catch(()=>fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta); return ok;
+  }catch(e){return false}
+}
+
+renderIntro();
+</script>
+</body>
+</html>
